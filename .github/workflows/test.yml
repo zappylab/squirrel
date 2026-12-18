@@ -18,16 +18,16 @@ jobs:
 
       - name: Check generated tuples and module files
         run: |
-          go generate github.com/frolad/squirrel
+          go generate github.com/zappylab/squirrel
           git diff --exit-code
           go mod tidy -diff
           go -C "$GITHUB_WORKSPACE/integration" mod tidy -diff
 
       - name: Test builders
         run: |
-          go vet github.com/frolad/squirrel/...
-          go test -race github.com/frolad/squirrel/...
-          go -C "$GITHUB_WORKSPACE/integration" vet github.com/frolad/squirrel/integration
+          go vet github.com/zappylab/squirrel/...
+          go test -race github.com/zappylab/squirrel/...
+          go -C "$GITHUB_WORKSPACE/integration" vet github.com/zappylab/squirrel/integration
 
       - name: Test with MySQL 8.4
         run: |
@@ -41,7 +41,7 @@ jobs:
             sleep 1
           done
           export SQUIRREL_TEST_DSN="root:$MYSQL_ROOT_PASSWORD@tcp($(docker port "$server" 3306/tcp))/squirrel"
-          go -C "$GITHUB_WORKSPACE/integration" test -count=2 github.com/frolad/squirrel/integration
+          go -C "$GITHUB_WORKSPACE/integration" test -count=2 github.com/zappylab/squirrel/integration
 
       - name: Test with Dolt 2.8.4
         run: |
@@ -61,4 +61,4 @@ jobs:
             sleep 1
           done
           export SQUIRREL_TEST_DSN="root@tcp(127.0.0.1:13307)/squirrel"
-          go -C "$GITHUB_WORKSPACE/integration" test -count=2 github.com/frolad/squirrel/integration
+          go -C "$GITHUB_WORKSPACE/integration" test -count=2 github.com/zappylab/squirrel/integration

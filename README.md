@@ -1,3 +1,47 @@
+> [!NOTE]
+> **zappylab fork.** This repository is frolad/squirrel with the module renamed to `github.com/zappylab/squirrel`.
+> Each release here copies the frolad tag with the same number. v0.1.0 and v0.1.1 here still declare frolad's module
+> name and can't be imported under this one: use v0.1.2 or later.
+
+### Releasing a frolad tag here
+
+Run this from a clone of zappylab/squirrel on `master`, with a frolad tag newer than every tag here. The Go proxy keeps
+a published version forever, so the tag goes out only after every check passes.
+
+```sh
+tag=v0.1.3
+from=github.com/frolad
+to=github.com/zappylab
+git fetch --no-tags "https://$from/squirrel.git" "+refs/tags/$tag:refs/frolad/$tag"
+fork_section=$(sed -n '1,/^---$/p' README.md)
+git rm -rq .
+git checkout "refs/frolad/$tag^{commit}" -- .
+{ printf '%s\n\n' "$fork_section"; cat README.md; } > README.md.new && mv README.md.new README.md
+git grep -lz "$from/squirrel" | xargs -0 -r sed -i "s#$from/squirrel#$to/squirrel#g"
+go generate "$to/squirrel"
+go mod tidy
+go -C integration mod tidy
+go vet ./... && go test -race ./... && go -C integration vet ./...
+git add -A
+git commit -m "Release $tag of frolad/squirrel as $to/squirrel"
+git push origin master
+```
+
+Wait for the Test workflow on that push to pass, with MySQL and Dolt, then push the tag:
+
+```sh
+git tag "$tag"
+git push origin "$tag"
+```
+
+- The release copies frolad's files at the tag instead of merging frolad's commits. Every file with the module name
+  differs between the two repositories, so a merge would stop whenever frolad changes or deletes one. Only this section
+  is kept from zappylab's side.
+- Before the commit, `git grep "$from/squirrel"` finds nothing, README.md still starts with this section, and
+  `git diff --cached` shows only frolad's changes and the rename.
+
+---
+
 # Squirrel for MySQL and Dolt
 
 A Go 1.27 fork of [Masterminds/squirrel](https://github.com/Masterminds/squirrel).
