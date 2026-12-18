@@ -1,0 +1,76 @@
+name: Sync from frolad
+
+# frolad/squirrel's CI starts this after its tests pass on a new tag. It releases the same tag here
+# with the module renamed to github.com/zappylab/squirrel.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: frolad/squirrel tag to release here, such as v0.1.3
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-from-frolad
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: '**/go.sum'
+
+      # The Go proxy keeps a released version forever, so never release a tag twice or an old one.
+      - name: Merge the frolad tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$TAG is not a vX.Y.Z tag"; exit 1; }
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            echo "::error::$TAG is already released here"
+            exit 1
+          fi
+          git fetch --no-tags https://github.com/frolad/squirrel.git "+refs/tags/$TAG:refs/frolad/$TAG"
+          if git merge-base --is-ancestor "refs/frolad/$TAG^{commit}" HEAD; then
+            echo "::error::$TAG is older than what master already has"
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
+          # Where frolad changed a line that has the module name, take frolad's line: the next step renames it.
+          git merge --no-ff --no-commit -X theirs "refs/frolad/$TAG^{commit}"
+
+      - name: Rename the module
+        run: |
+          git grep -lz 'github.com/frolad/squirrel' -- ':!.github/workflows/sync-from-frolad.yml' |
+            xargs -0 -r sed -i 's#github.com/frolad/squirrel#github.com/zappylab/squirrel#g'
+          go generate github.com/zappylab/squirrel
+          go mod tidy -diff
+          # The new name sorts after the other requires, so tidy moves its line.
+          go -C "$GITHUB_WORKSPACE/integration" mod tidy
+
+      - name: Test builders
+        run: |
+          go vet github.com/zappylab/squirrel/...
+          go test -race github.com/zappylab/squirrel/...
+          go -C "$GITHUB_WORKSPACE/integration" vet github.com/zappylab/squirrel/integration
+
+      - name: Release
+        run: |
+          git add -A
+          git commit -m "Release $TAG of frolad/squirrel as github.com/zappylab/squirrel"
+          git tag "$TAG"
+          git push --atomic origin HEAD:master "refs/tags/$TAG"
+
+      - name: Fetch it through the Go proxy
+        working-directory: ${{ runner.temp }}
+        run: go list -m "github.com/zappylab/squirrel@$TAG"
