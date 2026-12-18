@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/frolad/squirrel"
+	"github.com/zappylab/squirrel"
 )
 
 func BenchmarkSelectToSQL(b *testing.B) {

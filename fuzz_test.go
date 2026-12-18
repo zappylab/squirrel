@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/frolad/squirrel"
+	"github.com/zappylab/squirrel"
 )
 
 func FuzzValuesRowBindings(f *testing.F) {

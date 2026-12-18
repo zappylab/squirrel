@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-//go:generate go run github.com/frolad/squirrel/internal/generate
+//go:generate go run github.com/zappylab/squirrel/internal/generate
 
 type tuple[C any] interface {
 	columns(C) []string

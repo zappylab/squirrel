@@ -1,4 +1,4 @@
-module github.com/frolad/squirrel
+module github.com/zappylab/squirrel
 
 go 1.27.0
 

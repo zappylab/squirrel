@@ -1,11 +1,11 @@
-module github.com/frolad/squirrel/integration
+module github.com/zappylab/squirrel/integration
 
 go 1.27.0
 
 require (
-	github.com/frolad/squirrel v0.0.0
 	github.com/go-sql-driver/mysql v1.11.0
 	github.com/stretchr/testify v1.12.1
+	github.com/zappylab/squirrel v0.0.0
 )
 
 require (
@@ -15,4 +15,4 @@ require (
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 )
 
-replace github.com/frolad/squirrel => ../
+replace github.com/zappylab/squirrel => ../

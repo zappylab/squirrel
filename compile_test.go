@@ -39,7 +39,7 @@ func TestTupleCompileErrors(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			source := `package check
-import "github.com/frolad/squirrel"
+import "github.com/zappylab/squirrel"
 var cols = [2]string{"user_id", "role"}
 var _ = ` + tc.call
 			file := filepath.Join(t.TempDir(), "check.go")

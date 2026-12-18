@@ -1,7 +1,7 @@
 # Squirrel for MySQL and Dolt
 
 A Go 1.27 fork of [Masterminds/squirrel](https://github.com/Masterminds/squirrel).
-Import `github.com/frolad/squirrel` as `squirrel`. All builders use `?` placeholders.
+Import `github.com/zappylab/squirrel` as `squirrel`. All builders use `?` placeholders.
 
 ## Build a query
 
@@ -90,7 +90,7 @@ The joined DELETE targets only `u`. Joined writes reject ORDER BY and LIMIT.
 
 ## Migrating from Masterminds
 
-- Change the import to `github.com/frolad/squirrel`. Remove `PlaceholderFormat`
+- Change the import to `github.com/zappylab/squirrel`. Remove `PlaceholderFormat`
   calls and use `?` for every bound argument.
 - Use `Like` or `NotLike` with an appropriate collation in place of `ILike` or `NotILike`.
 - Replace UPDATE FROM and UPDATE FROM SELECT with MySQL join syntax.
@@ -113,18 +113,18 @@ Then try a request like this one.
 Run these commands from the module root. The unit and compiler tests run without a database.
 
 ```sh
-go generate github.com/frolad/squirrel
-go test -race github.com/frolad/squirrel/...
-go vet github.com/frolad/squirrel/...
+go generate github.com/zappylab/squirrel
+go test -race github.com/zappylab/squirrel/...
+go vet github.com/zappylab/squirrel/...
 ```
 
 The normal test run includes the fuzz seeds. To explore more inputs and measure
 query rendering time and allocations, run each command separately.
 
 ```sh
-go test -run '^$' -fuzz '^FuzzValuesRowBindings$' -fuzztime=30s github.com/frolad/squirrel
-go test -run '^$' -fuzz '^FuzzSetOperations$' -fuzztime=30s github.com/frolad/squirrel
-go test -run '^$' -bench '^Benchmark(SelectToSQL|TupleBuilders)$' -benchmem github.com/frolad/squirrel
+go test -run '^$' -fuzz '^FuzzValuesRowBindings$' -fuzztime=30s github.com/zappylab/squirrel
+go test -run '^$' -fuzz '^FuzzSetOperations$' -fuzztime=30s github.com/zappylab/squirrel
+go test -run '^$' -bench '^Benchmark(SelectToSQL|TupleBuilders)$' -benchmem github.com/zappylab/squirrel
 ```
 
 The SELECT benchmarks render prebuilt queries. The tuple benchmarks build and
@@ -137,7 +137,7 @@ tables. The tests skip when the variable is unset. The suite uses
 fails setup if a required table already exists and drops only tables it created.
 
 ```sh
-go -C "$PWD/integration" test -count=2 github.com/frolad/squirrel/integration
+go -C "$PWD/integration" test -count=2 github.com/zappylab/squirrel/integration
 ```
 
 CI runs the integration suite against MySQL 8.4 and Dolt 2.8.4.

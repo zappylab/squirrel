@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/frolad/squirrel"
+	"github.com/zappylab/squirrel"
 )
 
 func checkSQL(t *testing.T, query squirrel.Sqlizer, want string, args ...any) {

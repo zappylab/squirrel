@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/frolad/squirrel"
+	"github.com/zappylab/squirrel"
 )
 
 func TestInList(t *testing.T) {

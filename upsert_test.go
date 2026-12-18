@@ -3,7 +3,7 @@ package squirrel_test
 import (
 	"testing"
 
-	"github.com/frolad/squirrel"
+	"github.com/zappylab/squirrel"
 )
 
 func TestOnDuplicateKeyUpdate(t *testing.T) {

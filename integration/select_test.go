@@ -3,7 +3,7 @@ package integration
 import (
 	"testing"
 
-	"github.com/frolad/squirrel"
+	"github.com/zappylab/squirrel"
 )
 
 func TestCTE(t *testing.T) {
